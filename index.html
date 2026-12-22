@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRUDопедия — свободная энциклопедия</title>
+<style>
+:root{
+  --primary:#345ca8;--on-primary:#ffffff;--primary-container:#d9e2ff;--on-primary-container:#001945;
+  --secondary-container:#dce2f9;--on-secondary-container:#151b2c;
+  --surface:#faf9fd;--sc-low:#f4f3f7;--sc:#eeedf1;--sc-high:#e8e7ec;
+  --on-surface:#1a1b20;--on-surface-variant:#44474f;--outline:#74777f;--outline-variant:#c4c6d0;
+  --error:#ba1a1a;--error-container:#ffdad6;--on-error-container:#410002;
+  --ok:#1b6b3a;--ok-container:#b6f2c4;--on-ok-container:#00210b;
+  --warn-container:#ffecb3;--on-warn-container:#3e2700;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Linux Libertine","Libertinus Serif",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+  --shadow:0 2px 6px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.22);
+}
+[data-theme=dark]{
+  --primary:#b0c6ff;--on-primary:#002d6e;--primary-container:#264486;--on-primary-container:#d9e2ff;
+  --secondary-container:#3f4759;--on-secondary-container:#dce2f9;
+  --surface:#121318;--sc-low:#1a1b20;--sc:#1e1f25;--sc-high:#292a2f;
+  --on-surface:#e3e2e9;--on-surface-variant:#c4c6d0;--outline:#8e9099;--outline-variant:#44474f;
+  --error:#ffb4ab;--error-container:#93000a;--on-error-container:#ffdad6;
+  --ok:#8ad9a0;--ok-container:#0c5128;--on-ok-container:#b6f2c4;
+  --warn-container:#4a3500;--on-warn-container:#ffecb3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;max-width:100%;overflow-x:hidden}
+body{font:400 16px/1.6 var(--sans);background:var(--surface);color:var(--on-surface)}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+a.new{color:var(--error)}
+button,input,textarea,select{font:inherit;color:inherit}
+
+.ico{width:20px;height:20px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico-lg{width:22px;height:22px}
+.ico-xl{width:48px;height:48px;stroke-width:1.5}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin .ico{animation:spin .8s linear infinite}
+
+/* шапка */
+.appbar{position:sticky;top:0;z-index:30;height:64px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--sc);border-bottom:1px solid var(--outline-variant);width:100%}
+.ib{position:relative;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--on-surface-variant);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .15s;padding:0}
+.ib:hover{background:rgba(128,128,128,.14)}
+.ib.act{background:var(--secondary-container);color:var(--on-secondary-container)}
+.ib .dot{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--error);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.logo{display:flex;align-items:center;gap:10px;color:var(--on-surface);font:600 20px/1 var(--sans);white-space:nowrap;cursor:pointer;flex:none}
+.logo:hover{text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font:700 17px/1 var(--serif);font-style:normal;flex:none}
+
+/* поиск */
+.search{flex:1;min-width:0;max-width:580px;margin:0 auto;position:relative}
+.search-box{display:flex;align-items:center;height:42px;border-radius:21px;background:var(--sc-high);border:2px solid transparent;padding:0 4px 0 8px;transition:border-color .15s;width:100%;min-width:0}
+.search-box:focus-within{border-color:var(--primary)}
+.search-box input{flex:1;min-width:0;width:100%;height:100%;border:0;background:transparent;color:var(--on-surface);padding:0 6px;outline:none;font-size:15px}
+.search-btn{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--on-surface-variant);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.search-btn:hover{background:rgba(128,128,128,.16);color:var(--on-surface)}
+.search-dd{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--sc-low);border:1px solid var(--outline-variant);border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden;z-index:40;display:none}
+.search-dd.open{display:block}
+.search-dd a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;color:var(--on-surface);border-bottom:1px solid var(--outline-variant)}
+.search-dd a:last-child{border-bottom:0}
+.search-dd a:hover{background:var(--sc-high);text-decoration:none}
+.search-dd .s-cat{font-size:12px;color:var(--on-surface-variant);background:var(--sc);padding:2px 8px;border-radius:6px;white-space:nowrap}
+
+/* навигация */
+.drawer{position:fixed;top:64px;bottom:0;left:0;width:272px;padding:12px;background:var(--sc-low);border-right:1px solid var(--outline-variant);z-index:25;transition:transform .25s;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.nav{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:24px;color:var(--on-surface-variant);font:500 14px var(--sans);cursor:pointer;border:0;background:transparent;width:100%;text-align:left;text-decoration:none}
+.nav:hover{background:rgba(128,128,128,.12);text-decoration:none;color:var(--on-surface)}
+.nav.act{background:var(--secondary-container);color:var(--on-secondary-container)}
+.nav-sep{height:1px;background:var(--outline-variant);margin:8px 12px}
+.nav-foot{margin-top:auto;padding:12px 14px 4px;font-size:12px;color:var(--on-surface-variant);line-height:1.45}
+.badge{margin-left:auto;background:var(--error);color:#fff;border-radius:10px;min-width:20px;height:20px;padding:0 6px;font-size:12px;font-weight:600;display:grid;place-items:center}
+.scrim{position:fixed;inset:64px 0 0 0;background:rgba(0,0,0,.45);z-index:24;display:none}
+main{margin-left:272px;padding:24px 32px 56px;max-width:1120px}
+@media(max-width:960px){
+  .drawer{transform:translateX(-100%)}
+  body.dopen .drawer{transform:none}
+  body.dopen .scrim{display:block}
+  main{margin-left:0;padding:16px 14px 48px}
+}
+@media(min-width:961px){#menuBtn{display:none}}
+@media(max-width:600px){
+  .logo span{display:none}
+  .appbar{gap:4px;padding:0 6px}
+  .ib{width:36px;height:36px}
+  .hero{padding:20px 18px}
+  .hero h1{font-size:26px}
+}
+
+/* баннер и статистика */
+.notice{background:var(--warn-container);color:var(--on-warn-container);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.notice.err{background:var(--error-container);color:var(--on-error-container)}
+.hero{background:var(--primary-container);color:var(--on-primary-container);border-radius:24px;padding:28px 32px;margin-bottom:24px}
+.hero h1{margin:0 0 8px;font:400 32px/1.2 var(--serif)}
+.hero p{margin:0 0 20px;font-size:15px;max-width:680px;opacity:.92}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:22px}
+.stat{background:var(--sc-low);border:1px solid var(--outline-variant);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:700 24px/1.1 var(--sans);color:var(--primary)}
+.stat span{font-size:13px;color:var(--on-surface-variant)}
+
+/* кнопки, карточки, чипы, вкладки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;border:0;font:500 14px var(--sans);cursor:pointer;background:var(--primary);color:var(--on-primary);text-decoration:none!important;transition:filter .15s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.06);box-shadow:var(--shadow)}
+.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;filter:none}
+.btn.sm{height:34px;padding:0 14px;font-size:13px;border-radius:17px}
+.btn.tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.btn.outline{background:transparent;color:var(--primary);border:1px solid var(--outline-variant)}
+.btn.outline:hover{background:rgba(128,128,128,.08);box-shadow:none}
+.btn.text{background:transparent;color:var(--primary);padding:0 12px}
+.btn.text:hover{background:rgba(128,128,128,.1);box-shadow:none}
+.btn.ok{background:var(--ok-container);color:var(--on-ok-container)}
+.btn.no{background:var(--error-container);color:var(--on-error-container)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--sc-low);border:1px solid var(--outline-variant);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+.art-card{background:var(--sc-low);border:1px solid var(--outline-variant);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.art-card:hover{border-color:var(--primary);transform:translateY(-1px)}
+.art-card h3{margin:0;font:700 19px/1.25 var(--serif)}
+.art-card p{margin:0;font-size:14px;color:var(--on-surface-variant);flex:1}
+.art-card .meta{font-size:12px;color:var(--on-surface-variant);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.muted{color:var(--on-surface-variant);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:8px;font:500 12px var(--sans);background:var(--secondary-container);color:var(--on-secondary-container);border:0}
+button.chip{cursor:pointer;transition:background .15s}
+button.chip:hover{filter:brightness(.95)}
+button.chip.act{background:var(--primary);color:var(--on-primary)}
+.chip.new{background:var(--ok-container);color:var(--on-ok-container)}
+.chip.edit{background:var(--primary-container);color:var(--on-primary-container)}
+.chip.del{background:var(--error-container);color:var(--on-error-container)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--outline-variant);margin-bottom:16px;padding-bottom:8px}
+.tab{height:36px;padding:0 16px;border-radius:18px;border:0;background:transparent;color:var(--on-surface-variant);font:500 14px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tab:hover{background:rgba(128,128,128,.12)}
+.tab.act{background:var(--primary-container);color:var(--on-primary-container)}
+
+/* статья */
+.art-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--outline-variant);padding-bottom:10px;margin-bottom:8px}
+.title{font:400 2rem/1.2 var(--serif);margin:0}
+.sub{font-size:13px;color:var(--on-surface-variant);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toc{background:var(--sc-low);border:1px solid var(--outline-variant);border-radius:14px;padding:12px 16px;margin:0 0 18px;display:inline-block;min-width:220px;max-width:100%}
+.toc-t{font-weight:700;font-size:14px;margin-bottom:6px}
+.toc ol{margin:0;padding-left:20px;font-size:14px}
+.toc li{margin:2px 0}
+.toc li.sub-h{margin-left:14px;list-style-type:circle}
+.body{line-height:1.72;font-size:16px;overflow-wrap:break-word}
+.body h2,.body h3{font-family:var(--serif);font-weight:400;margin:1.25em 0 .5em;line-height:1.3;scroll-margin-top:80px}
+.body h2{font-size:1.55rem;border-bottom:1px solid var(--outline-variant);padding-bottom:4px}
+.body h3{font-size:1.2rem;font-weight:700}
+.body p{margin:.65em 0}
+.body ul,.body ol{margin:.4em 0 .9em 1.5em}
+.body blockquote{margin:12px 0;padding:10px 16px;border-left:4px solid var(--primary);background:var(--sc-low);border-radius:0 10px 10px 0;color:var(--on-surface-variant)}
+.body hr{border:0;border-top:1px solid var(--outline-variant);margin:20px 0}
+.body code,code{background:var(--sc-high);padding:2px 6px;border-radius:5px;font-family:var(--mono);font-size:.9em}
+.empty{text-align:center;padding:36px 16px;color:var(--on-surface-variant)}
+.empty p{margin:10px 0 16px}
+
+/* формы и редактор */
+form.f{display:grid;gap:16px;max-width:860px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--on-surface-variant);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:12px 14px;border:1px solid var(--outline);border-radius:10px;background:var(--surface);color:var(--on-surface);font:inherit;outline:none;transition:border-color .15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(52,92,168,.22)}
+.field input[readonly]{opacity:.72;background:var(--sc-low)}
+.field textarea{resize:vertical;min-height:260px;font-family:var(--mono);font-size:14px;line-height:1.55}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--sc);border:1px solid var(--outline-variant);border-bottom:0;border-radius:10px 10px 0 0}
+.tb-btn{height:30px;padding:0 10px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--on-surface);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.tb-btn:hover{background:var(--sc-high);border-color:var(--outline-variant)}
+.editor-wrap textarea{border-radius:0 0 10px 10px}
+.preview-box{min-height:260px;padding:16px 20px;border:1px solid var(--outline);border-radius:10px;background:var(--surface)}
+
+/* лента и diff */
+.feed-item{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--outline-variant)}
+.feed-item:last-child{border:0}
+.feed-icon{width:38px;height:38px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container);display:grid;place-items:center;flex:none}
+.diff{font:13px/1.5 var(--mono);background:var(--sc);border-radius:10px;padding:10px 12px;overflow:auto;max-height:300px;margin-top:8px}
+.diff div{white-space:pre-wrap;padding:1px 6px;border-radius:3px}
+.diff .add{background:var(--ok-container);color:var(--on-ok-container)}
+.diff .rem{background:var(--error-container);color:var(--on-error-container)}
+pre.raw{white-space:pre-wrap;font:13px/1.5 var(--mono);background:var(--sc);padding:12px 14px;border-radius:10px;margin:8px 0 0;max-height:300px;overflow:auto}
+
+/* модальное окно и уведомления */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--sc-low);color:var(--on-surface);border:1px solid var(--outline-variant);border-radius:24px;width:min(560px,100%);max-height:88vh;overflow-y:auto;padding:24px;box-shadow:var(--shadow-lg)}
+.modal h2{margin:0 0 12px;font:500 22px/1.25 var(--sans)}
+.modal-act{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.snack{position:fixed;left:50%;bottom:24px;transform:translate(-50%,100px);background:#25272e;color:#f4f4f8;padding:12px 20px;border-radius:10px;font-size:14px;box-shadow:var(--shadow-lg);transition:.25s;z-index:100;opacity:0;pointer-events:none;max-width:92vw;text-align:center}
+.snack.show{transform:translate(-50%,0);opacity:1}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
+.sec-head h2{font:400 1.45rem var(--serif);margin:0}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <button class="ib" id="menuBtn" type="button" aria-label="Меню" title="Меню">
+    <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <a class="logo" href="#/" data-link="#/"><i>T</i><span>TRUDопедия</span></a>
+  <div class="search" id="searchWrap">
+    <div class="search-box">
+      <button class="search-btn" id="searchGoBtn" type="button" aria-label="Найти" title="Найти">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <input id="q" type="search" placeholder="Искать в TRUDопедии…" autocomplete="off">
+      <button class="search-btn" id="searchClearBtn" type="button" aria-label="Очистить" title="Очистить" style="display:none">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="search-dd" id="searchDd"></div>
+  </div>
+  <button class="ib" id="syncBtn" type="button" title="Обновить из базы" aria-label="Обновить из базы">
+    <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+  </button>
+  <button class="ib" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">
+    <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+  </button>
+  <button class="ib" id="modBtn" type="button" title="Панель модератора" aria-label="Панель модератора">
+    <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+  </button>
+</header>
+
+<aside class="drawer" id="drawer">
+  <a class="nav" data-r="home" href="#/" data-link="#/">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+    <span>Заглавная</span>
+  </a>
+  <a class="nav" data-r="articles" href="#/articles" data-link="#/articles">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+    <span>Все статьи</span>
+  </a>
+  <button class="nav" id="randomNavBtn" type="button">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+    <span>Случайная статья</span>
+  </button>
+  <a class="nav" data-r="feed" href="#/feed" data-link="#/feed">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></svg>
+    <span>Лента правок</span>
+  </a>
+  <a class="nav" data-r="suggest" href="#/suggest" data-link="#/suggest">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>Предложить статью</span>
+  </a>
+  <div class="nav-sep"></div>
+  <a class="nav" data-r="mod" href="#/moderation" data-link="#/moderation">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    <span>Модерация</span>
+    <span class="badge" id="badge" style="display:none">0</span>
+  </a>
+  <button class="nav" id="backupNavBtn" type="button">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+    <span>Резервная копия</span>
+  </button>
+  <div class="nav-foot" id="modeFoot">TRUDопедия</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main id="main">
+  <div class="card empty">
+    <p><b>Загрузка TRUDопедии…</b></p>
+    <p class="muted">Если страница не загрузилась, откройте файл в обычном браузере (Chrome, Safari, Firefox).</p>
+  </div>
+</main>
+<div class="snack" id="snack" role="status" aria-live="polite"></div>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   НАСТРОЙКИ SUPABASE — ВСТАВЬТЕ СВОИ ДАННЫЕ В ЭТИ ДВЕ СТРОКИ
+   (В Supabase: Project Settings -> API Keys / Data API)
+   ============================================================ */
+const SUPABASE_URL = 'https://uwuytitftgnhkchquhlx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-2_B3RCHRaAv1bliO4Zojw_4lu-TcXM';
+/* ============================================================ */
+
+const SB_URL = String(SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const SB_KEY = String(SUPABASE_KEY || '').trim();
+const CLOUD_MODE = /^https?:\/\/.+/.test(SB_URL) && SB_URL.indexOf('ВСТАВЬТЕ') === -1 && SB_KEY.length > 10 && SB_KEY.indexOf('ВСТАВЬТЕ') === -1;
+
+const ICONS = {
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  close: '<path d="M18 6 6 18M6 6l12 12"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  home: '<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  rss: '<path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>'
+};
+
+const LS_KEY = 'trudopedia.local.v4';
+const AUTH_KEY = 'trudopedia.sb.session';
+const memLocal = Object.create(null);
+
+let db = {articles: {}, pending: [], feed: []};
+let authSession = null;
+let lastCloudError = '';
+let currentPath = '/';
+let currentArticleSlug = '';
+let homeSelectedCat = 'Все';
+let snackTimer = null;
+
+let mainEl = null;
+let modalBg = null;
+let modalBox = null;
+let qInput = null;
+let searchDd = null;
+let searchClearBtn = null;
+
+const store = {
+  get: function(k){
+    try{ return window.localStorage.getItem(k); }
+    catch(e){ return k in memLocal ? memLocal[k] : null; }
+  },
+  set: function(k, v){
+    memLocal[k] = String(v);
+    try{ window.localStorage.setItem(k, String(v)); }
+    catch(e){}
+  },
+  del: function(k){
+    delete memLocal[k];
+    try{ window.localStorage.removeItem(k); }
+    catch(e){}
+  }
+};
+
+/* ===== Утилиты ===== */
+function $(s){ return document.querySelector(s); }
+function ico(name, cls){ return '<svg class="ico ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+function slugify(t){
+  const s = String(t || '').trim().replace(/\s+/g, '_');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
+function wikiHref(slug){ return '#/wiki/' + encodeURIComponent(slug); }
+function isMod(){ return CLOUD_MODE ? !!(authSession && authSession.access_token) : store.get('trud.demo.mod') === '1'; }
+function modEmail(){ return (authSession && authSession.email) ? authSession.email : 'Модератор'; }
+function fmtDate(ts){
+  try{
+    return new Date(ts).toLocaleString('ru-RU', {day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    return String(ts || '');
+  }
+}
+function plural(n, forms){
+  n = Math.abs(n) % 100;
+  const k = n % 10;
+  return n > 10 && n < 20 ? forms[2] : k > 1 && k < 5 ? forms[1] : k === 1 ? forms[0] : forms[2];
+}
+
+/* ===== Локальный демо-режим (пока не вставлены ключи Supabase) ===== */
+function seedLocal(){
+  const now = Date.now(), A = {}, feed = [];
+  function add(title, category, content, daysAgo){
+    const slug = slugify(title);
+    const ts = now - 864e5 * daysAgo;
+    A[slug] = {
+      title: title, category: category, content: content,
+      created: ts, updated: ts, author: 'Система', rev: 1,
+      history: [{rev: 1, content: content, category: category, author: 'Система', comment: 'Первоначальная версия', ts: ts}]
+    };
+    feed.push({slug: slug, title: title, type: 'new', author: 'Система', comment: 'Первоначальная версия', ts: ts});
+  }
+  add('Земля', 'Астрономия', `'''Земля''' — третья по удалённости от Солнца планета [[Солнечная система|Солнечной системы]].\n\n== Происхождение ==\nЗемля образовалась около 4,54 млрд лет назад. Естественный спутник — [[Луна]].`, 3);
+  add('Луна', 'Астрономия', `'''Луна''' — единственный естественный спутник [[Земля|Земли]].\n\n== Общие сведения ==\nСреднее расстояние до Земли — около 384 400 км.`, 2);
+  add('Python', 'Технологии', `'''Python''' — высокоуровневый язык программирования общего назначения.\n\n== Особенности ==\n* Читаемый синтаксис\n* Богатая стандартная библиотека`, 1);
+  return {articles: A, pending: [], feed: feed};
+}
+function loadLocalDb(){
+  try{
+    const raw = store.get(LS_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && d.articles) return {articles: d.articles, pending: d.pending || [], feed: d.feed || []};
+    }
+  }catch(e){}
+  return seedLocal();
+}
+function saveLocalDb(){
+  if(!CLOUD_MODE) store.set(LS_KEY, JSON.stringify(db));
+}
+
+/* ===== Клиент Supabase (REST + Auth без внешних библиотек) ===== */
+function loadSavedSession(){
+  try{
+    const raw = store.get(AUTH_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(s && s.access_token && s.refresh_token) return s;
+  }catch(e){}
+  return null;
+}
+function saveSession(s){
+  authSession = s;
+  if(s) store.set(AUTH_KEY, JSON.stringify(s));
+  else store.del(AUTH_KEY);
+}
+
+async function ensureFreshToken(){
+  if(!CLOUD_MODE || !authSession) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if(authSession.expires_at && authSession.expires_at - nowSec > 60){
+    return authSession.access_token;
+  }
+  try{
+    const res = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: {'apikey': SB_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({refresh_token: authSession.refresh_token})
+    });
+    if(!res.ok) throw new Error('refresh_failed');
+    const data = await res.json();
+    saveSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+      email: (data.user && data.user.email) || authSession.email || ''
+    });
+    return authSession.access_token;
+  }catch(e){
+    saveSession(null);
+    db.pending = [];
+    toast('Сессия модератора истекла, войдите заново');
+    return null;
+  }
+}
+
+async function sbFetch(path, opts){
+  const o = opts || {};
+  const headers = Object.assign({'apikey': SB_KEY}, o.headers || {});
+  if(o.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+
+  if(o.auth){
+    const tok = await ensureFreshToken();
+    if(tok) headers['Authorization'] = 'Bearer ' + tok;
+    else if(o.requireAuth) throw new Error('Требуется вход модератора');
+  } else if(SB_KEY.indexOf('eyJ') === 0){
+    headers['Authorization'] = 'Bearer ' + SB_KEY;
+  }
+
+  const res = await fetch(SB_URL + path, {
+    method: o.method || 'GET',
+    headers: headers,
+    body: o.body ? JSON.stringify(o.body) : undefined
+  });
+
+  if(!res.ok){
+    let msg = 'HTTP ' + res.status;
+    try{
+      const errData = await res.json();
+      msg = errData.message || errData.error_description || errData.msg || errData.hint || msg;
+    }catch(e){}
+    if(res.status === 401 && o.auth){
+      saveSession(null);
+      db.pending = [];
+    }
+    throw new Error(msg);
+  }
+
+  if(res.status === 204) return null;
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+
+async function sbSignIn(email, password){
+  const res = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: {'apikey': SB_KEY, 'Content-Type': 'application/json'},
+    body: JSON.stringify({email: email, password: password})
+  });
+  const data = await res.json().catch(function(){ return {}; });
+  if(!res.ok){
+    throw new Error(data.error_description || data.msg || data.message || 'Неверный email или пароль');
+  }
+  saveSession({
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+    email: (data.user && data.user.email) || email
+  });
+}
+
+async function sbSignOut(){
+  try{
+    if(authSession && authSession.access_token){
+      await fetch(SB_URL + '/auth/v1/logout', {
+        method: 'POST',
+        headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + authSession.access_token}
+      });
+    }
+  }catch(e){}
+  saveSession(null);
+  db.pending = [];
+}
+
+async function sbChangePassword(newPassword){
+  const tok = await ensureFreshToken();
+  if(!tok) throw new Error('Войдите как модератор');
+  const res = await fetch(SB_URL + '/auth/v1/user', {
+    method: 'PUT',
+    headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'},
+    body: JSON.stringify({password: newPassword})
+  });
+  const data = await res.json().catch(function(){ return {}; });
+  if(!res.ok) throw new Error(data.msg || data.message || 'Не удалось сменить пароль');
+}
+
+async function syncFromCloud(silent){
+  const btn = $('#syncBtn');
+  if(btn) btn.classList.add('spin');
+  try{
+    if(!CLOUD_MODE){
+      db = loadLocalDb();
+      lastCloudError = '';
+      return;
+    }
+    const useAuth = !!authSession;
+    const reqs = [
+      sbFetch('/rest/v1/articles?select=*&order=updated_at.desc', {auth: useAuth}),
+      sbFetch('/rest/v1/feed?select=*&order=created_at.desc&limit=200', {auth: useAuth})
+    ];
+    if(useAuth){
+      reqs.push(sbFetch('/rest/v1/pending?select=*&order=created_at.desc', {auth: true}).catch(function(){ return []; }));
+    }
+    const results = await Promise.all(reqs);
+    const artRows = results[0] || [];
+    const feedRows = results[1] || [];
+    const pendRows = results[2] || [];
+
+    const A = {};
+    artRows.forEach(function(r){
+      const hist = Array.isArray(r.history) && r.history.length
+        ? r.history
+        : [{rev: r.rev || 1, content: r.content, category: r.category || 'Разное', author: r.author || 'Система', comment: 'Версия ' + (r.rev || 1), ts: Date.parse(r.updated_at || r.created_at) || Date.now()}];
+      A[r.slug] = {
+        title: r.title,
+        category: r.category || 'Разное',
+        content: r.content,
+        author: r.author || 'Система',
+        rev: r.rev || 1,
+        history: hist,
+        created: Date.parse(r.created_at) || Date.now(),
+        updated: Date.parse(r.updated_at || r.created_at) || Date.now()
+      };
+    });
+
+    db.articles = A;
+    db.feed = feedRows.map(function(r){
+      return {
+        id: r.id, slug: r.slug, title: r.title, type: r.type,
+        author: r.author || 'Система', comment: r.comment || '',
+        ts: Date.parse(r.created_at) || Date.now()
+      };
+    });
+    db.pending = isMod() ? pendRows.map(function(r){
+      return {
+        id: r.id, type: r.type, slug: r.slug, title: r.title,
+        category: r.category || 'Разное', content: r.content,
+        author: r.author || 'Аноним', comment: r.comment || '',
+        ts: Date.parse(r.created_at) || Date.now()
+      };
+    }) : [];
+    lastCloudError = '';
+    if(!silent) toast('Данные обновлены');
+  }catch(err){
+    lastCloudError = String(err.message || err);
+    if(!silent) toast('Ошибка связи с Supabase: ' + lastCloudError);
+  }finally{
+    if(btn) btn.classList.remove('spin');
+  }
+}
+
+/* ===== Операции записи (облако + локальный демо) ===== */
+async function submitPendingItem(item){
+  if(CLOUD_MODE){
+    await sbFetch('/rest/v1/pending', {
+      method: 'POST',
+      headers: {'Prefer': 'return=minimal'},
+      body: {
+        type: item.type,
+        slug: item.slug,
+        title: item.title,
+        category: item.category,
+        content: item.content,
+        author: item.author,
+        comment: item.comment
+      }
+    });
+  } else {
+    db.pending.unshift(item);
+    saveLocalDb();
+  }
+}
+
+async function publishArticleItem(item, removePendingId){
+  const ex = db.articles[item.slug];
+  const now = Date.now();
+  const nextRev = (ex ? (ex.rev || 1) : 0) + 1;
+  const hist = ex && Array.isArray(ex.history) ? ex.history.slice() : [];
+  hist.push({
+    rev: nextRev,
+    content: item.content,
+    category: item.category || (ex && ex.category) || 'Разное',
+    author: item.author,
+    comment: item.comment,
+    ts: now
+  });
+
+  if(CLOUD_MODE){
+    const nowIso = new Date(now).toISOString();
+    await sbFetch('/rest/v1/articles?on_conflict=slug', {
+      method: 'POST',
+      auth: true,
+      requireAuth: true,
+      headers: {'Prefer': 'resolution=merge-duplicates,return=minimal'},
+      body: {
+        slug: item.slug,
+        title: item.title,
+        category: item.category || (ex && ex.category) || 'Разное',
+        content: item.content,
+        author: ex ? ex.author : item.author,
+        rev: nextRev,
+        history: hist,
+        created_at: ex ? new Date(ex.created).toISOString() : nowIso,
+        updated_at: nowIso
+      }
+    });
+    await sbFetch('/rest/v1/feed', {
+      method: 'POST',
+      auth: true,
+      requireAuth: true,
+      headers: {'Prefer': 'return=minimal'},
+      body: {
+        slug: item.slug,
+        title: item.title,
+        type: item.type,
+        author: item.author,
+        comment: item.comment
+      }
+    });
+    if(removePendingId != null){
+      await sbFetch('/rest/v1/pending?id=eq.' + encodeURIComponent(removePendingId), {
+        method: 'DELETE',
+        auth: true,
+        requireAuth: true,
+        headers: {'Prefer': 'return=minimal'}
+      });
+    }
+    await syncFromCloud(true);
+  } else {
+    db.articles[item.slug] = {
+      title: item.title,
+      category: item.category || (ex && ex.category) || 'Разное',
+      content: item.content,
+      created: ex ? ex.created : now,
+      updated: now,
+      rev: nextRev,
+      author: ex ? ex.author : item.author,
+      history: hist
+    };
+    db.feed.unshift({slug: item.slug, title: item.title, type: item.type, author: item.author, comment: item.comment, ts: now});
+    if(removePendingId != null){
+      db.pending = db.pending.filter(function(p){ return p.id !== removePendingId; });
+    }
+    saveLocalDb();
+  }
+}
+
+async function rejectPendingItem(id){
+  if(CLOUD_MODE){
+    await sbFetch('/rest/v1/pending?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      auth: true,
+      requireAuth: true,
+      headers: {'Prefer': 'return=minimal'}
+    });
+    await syncFromCloud(true);
+  } else {
+    db.pending = db.pending.filter(function(p){ return p.id !== id; });
+    saveLocalDb();
+  }
+}
+
+async function deleteArticleItem(slug){
+  const a = db.articles[slug];
+  if(!a) return;
+  if(CLOUD_MODE){
+    await sbFetch('/rest/v1/articles?slug=eq.' + encodeURIComponent(slug), {
+      method: 'DELETE',
+      auth: true,
+      requireAuth: true,
+      headers: {'Prefer': 'return=minimal'}
+    });
+    await sbFetch('/rest/v1/feed', {
+      method: 'POST',
+      auth: true,
+      requireAuth: true,
+      headers: {'Prefer': 'return=minimal'},
+      body: {slug: slug, title: a.title, type: 'del', author: modEmail(), comment: 'Статья удалена'}
+    });
+    await syncFromCloud(true);
+  } else {
+    delete db.articles[slug];
+    db.feed.unshift({slug: slug, title: a.title, type: 'del', author: 'Модератор', comment: 'Статья удалена', ts: Date.now()});
+    saveLocalDb();
+  }
+}
+
+/* ===== Категории и тема ===== */
+function getCategories(){
+  const set = new Set(['Астрономия','Технологии','Наука','История','Культура','Разное']);
+  Object.values(db.articles).forEach(function(a){ if(a.category) set.add(a.category); });
+  return Array.from(set).sort(function(a,b){ return a.localeCompare(b, 'ru'); });
+}
+
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  store.set('trud.theme', t);
+  const btn = $('#themeBtn');
+  if(btn) btn.innerHTML = ico(t === 'dark' ? 'sun' : 'moon', 'ico-lg');
+}
+function toggleTheme(){
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+}
+
+/* ===== Парсер вики-разметки ===== */
+function inlineWiki(s){
+  let out = esc(s);
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/'''(.+?)'''/g, '<b>$1</b>');
+  out = out.replace(/''(.+?)''/g, '<i>$1</i>');
+  out = out.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function(_, target, label){
+    const rawName = target.replace(/&amp;/g, '&').trim();
+    const slug = slugify(rawName);
+    const exists = !!db.articles[slug];
+    const href = exists ? wikiHref(slug) : '#/suggest/' + encodeURIComponent(rawName);
+    return '<a class="' + (exists ? '' : 'new') + '" href="' + href + '" data-link="' + href + '">' + (label || target) + '</a>';
+  });
+  return out;
+}
+
+function renderWiki(text, collectToc){
+  let html = '', para = [], list = null, hIdx = 0;
+  const toc = [];
+  function flushP(){ if(para.length){ html += '<p>' + inlineWiki(para.join(' ')) + '</p>'; para = []; } }
+  function flushL(){ if(list){ html += '</' + list + '>'; list = null; } }
+
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  for(let i = 0; i < lines.length; i++){
+    const line = lines[i].trim();
+    let m;
+    if(!line){ flushP(); flushL(); continue; }
+    if(line === '---'){ flushP(); flushL(); html += '<hr>'; continue; }
+    if((m = line.match(/^(={2,3})\s*(.+?)\s*\1$/))){
+      flushP(); flushL();
+      const lvl = m[1].length;
+      const id = 'sec-' + (++hIdx);
+      if(collectToc) toc.push({id: id, lvl: lvl, text: m[2]});
+      html += '<h' + lvl + ' id="' + id + '">' + inlineWiki(m[2]) + '</h' + lvl + '>';
+      continue;
+    }
+    if((m = line.match(/^>\s?(.*)$/))){
+      flushP(); flushL();
+      html += '<blockquote>' + inlineWiki(m[1]) + '</blockquote>';
+      continue;
+    }
+    if((m = line.match(/^([*#])\s+(.*)$/))){
+      flushP();
+      const tag = m[1] === '*' ? 'ul' : 'ol';
+      if(list !== tag){ flushL(); html += '<' + tag + '>'; list = tag; }
+      html += '<li>' + inlineWiki(m[2]) + '</li>';
+      continue;
+    }
+    flushL();
+    para.push(line);
+  }
+  flushP(); flushL();
+  return {html: html, toc: toc};
+}
+
+function plainExcerpt(text, maxLen){
+  const lim = maxLen || 150;
+  const clean = String(text||'').replace(/={2,3}|'''|''|`|\[\[([^\]|]+\|)?|\]\]|[*#>]|---/g, ' ').replace(/\s+/g, ' ').trim();
+  return clean.length > lim ? clean.slice(0, lim).trim() + '…' : clean;
+}
+
+function makeDiff(oldText, newText){
+  const a = String(oldText||'').replace(/\r/g,'').split('\n');
+  const b = String(newText||'').replace(/\r/g,'').split('\n');
+  const rows = [];
+  let i = 0, j = 0;
+  while(i < a.length || j < b.length){
+    if(i < a.length && j < b.length && a[i] === b[j]){
+      rows.push('<div>  ' + esc(a[i]) + '</div>'); i++; j++;
+    } else if(j < b.length && (i >= a.length || a.indexOf(b[j], i) === -1)){
+      rows.push('<div class="add">+ ' + esc(b[j]) + '</div>'); j++;
+    } else {
+      rows.push('<div class="rem">- ' + esc(a[i]) + '</div>'); i++;
+    }
+  }
+  return '<div class="diff">' + rows.join('') + '</div>';
+}
+
+/* ===== UI-хелперы ===== */
+function toast(msg){
+  const s = $('#snack');
+  if(!s) return;
+  s.textContent = msg;
+  s.classList.add('show');
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(function(){ s.classList.remove('show'); }, 3400);
+}
+
+function openModal(html){
+  modalBox.innerHTML = html;
+  modalBg.classList.add('open');
+}
+function closeModal(){
+  modalBg.classList.remove('open');
+  modalBox.innerHTML = '';
+}
+
+function setMain(html, title){
+  let banner = '';
+  if(!CLOUD_MODE){
+    banner = '<div class="notice"><span><b>Демо-режим (локально):</b> чтобы заработала общая база и серверный пароль, вставьте <code>SUPABASE_URL</code> и <code>SUPABASE_KEY</code> в начале <code>&lt;script&gt;</code> в файле <code>index.html</code>.</span></div>';
+  } else if(lastCloudError){
+    banner = '<div class="notice err"><span><b>Нет связи с Supabase:</b> ' + esc(lastCloudError) + ' (проверьте URL/ключ, запущен ли <code>setup.sql</code> и не на паузе ли проект).</span><button class="btn sm tonal" type="button" id="retrySyncBtn">Повторить</button></div>';
+  }
+  mainEl.innerHTML = banner + html;
+  document.title = (title ? title + ' — ' : '') + 'TRUDопедия';
+  window.scrollTo(0, 0);
+  const rb = $('#retrySyncBtn');
+  if(rb) rb.addEventListener('click', async function(){
+    await syncFromCloud(false);
+    renderRoute(currentPath);
+  });
+}
+
+function updateChrome(activeRoute){
+  const cnt = isMod() ? db.pending.length : 0;
+  const b = $('#badge');
+  if(b){
+    b.textContent = cnt;
+    b.style.display = cnt > 0 ? 'grid' : 'none';
+  }
+  const modBtn = $('#modBtn');
+  if(modBtn){
+    modBtn.classList.toggle('act', isMod());
+    modBtn.innerHTML = ico('shield', 'ico-lg') + (cnt > 0 ? '<span class="dot">' + cnt + '</span>' : '');
+  }
+  document.querySelectorAll('.drawer .nav[data-r]').forEach(function(a){
+    a.classList.toggle('act', a.dataset.r === activeRoute);
+  });
+  const foot = $('#modeFoot');
+  if(foot){
+    foot.innerHTML = CLOUD_MODE
+      ? 'TRUDопедия · облачная база Supabase' + (isMod() ? '<br>Модератор: ' + esc(modEmail()) : '')
+      : 'TRUDопедия · локальный демо-режим<br>Настройте Supabase в index.html';
+  }
+}
+
+function go(hashOrPath){
+  const normalized = String(hashOrPath || '/').replace(/^#/, '');
+  const clean = normalized.startsWith('/') ? normalized : '/' + normalized;
+  currentPath = clean;
+  try{
+    if(location.hash !== '#' + clean) location.hash = '#' + clean;
+  }catch(e){}
+  renderRoute(clean);
+}
+
+/* ===== Страницы ===== */
+function pageHome(){
+  const all = Object.entries(db.articles).sort(function(a,b){ return (b[1].updated||0) - (a[1].updated||0); });
+  const cats = ['Все'].concat(Array.from(new Set(all.map(function(x){ return x[1].category || 'Разное'; }))).sort(function(a,b){ return a.localeCompare(b,'ru'); }));
+  if(cats.indexOf(homeSelectedCat) === -1) homeSelectedCat = 'Все';
+  const filtered = homeSelectedCat === 'Все' ? all : all.filter(function(x){ return (x[1].category||'Разное') === homeSelectedCat; });
+  const featured = all[0];
+
+  setMain(`
+    <section class="hero">
+      <h1>Добро пожаловать в TRUDопедию</h1>
+      <p>Свободная энциклопедия, которую может дополнять каждый. Предложите новую статью или правку — после проверки модератором она станет доступна всем посетителям сайта.</p>
+      <div class="row">
+        <a class="btn" href="#/suggest" data-link="#/suggest">${ico('plus')}Предложить статью</a>
+        <button class="btn tonal" type="button" id="heroRandomBtn">${ico('shuffle')}Случайная статья</button>
+        <a class="btn outline" href="#/feed" data-link="#/feed">${ico('rss')}Лента правок</a>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><b>${all.length}</b><span>${plural(all.length,['статья','статьи','статей'])}</span></div>
+      <div class="stat"><b>${db.feed.length}</b><span>${plural(db.feed.length,['запись в ленте','записи в ленте','записей в ленте'])}</span></div>
+      <div class="stat"><b>${Math.max(0, cats.length - 1)}</b><span>${plural(Math.max(0, cats.length - 1),['категория','категории','категорий'])}</span></div>
+      ${isMod() ? `<div class="stat"><b>${db.pending.length}</b><span>на модерации</span></div>` : ''}
+    </section>
+
+    ${featured ? `
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <span class="chip edit">Недавно обновлённая статья</span>
+          <span class="chip">${esc(featured[1].category||'Разное')}</span>
+        </div>
+        <h2 style="font:700 22px/1.25 var(--serif);margin:6px 0 8px"><a href="${wikiHref(featured[0])}" data-link="${wikiHref(featured[0])}">${esc(featured[1].title)}</a></h2>
+        <p class="muted" style="margin:0 0 12px">${esc(plainExcerpt(featured[1].content, 240))}</p>
+        <a class="btn sm tonal" href="${wikiHref(featured[0])}" data-link="${wikiHref(featured[0])}">Читать полностью</a>
+      </div>` : ''}
+
+    <div class="sec-head">
+      <h2>Статьи (${filtered.length})</h2>
+      <div class="row" id="catFilters">
+        ${cats.map(function(c){ return `<button type="button" class="chip ${c===homeSelectedCat?'act':''}" data-cat="${esc(c)}">${esc(c)}</button>`; }).join('')}
+      </div>
+    </div>
+
+    ${filtered.length ? `
+      <div class="card-grid">
+        ${filtered.map(function(pair){
+          const slug = pair[0], a = pair[1];
+          return `
+            <article class="art-card">
+              <div class="meta">
+                <span class="chip">${esc(a.category||'Разное')}</span>
+                <span>вер. ${a.rev||1}</span>
+              </div>
+              <h3><a href="${wikiHref(slug)}" data-link="${wikiHref(slug)}">${esc(a.title)}</a></h3>
+              <p>${esc(plainExcerpt(a.content, 130))}</p>
+              <div class="meta">
+                <span>${esc(a.author||'Система')}</span>
+                <a href="${wikiHref(slug)}" data-link="${wikiHref(slug)}">Открыть →</a>
+              </div>
+            </article>`;
+        }).join('')}
+      </div>` : `<div class="card empty">${ico('book','ico-xl')}<p>Статей пока нет.</p><a class="btn" href="#/suggest" data-link="#/suggest">Создать первую статью</a></div>`}
+  `);
+
+  const rb = $('#heroRandomBtn');
+  if(rb) rb.addEventListener('click', openRandomArticle);
+  const cf = $('#catFilters');
+  if(cf) cf.addEventListener('click', function(e){
+    const btn = e.target.closest('button[data-cat]');
+    if(!btn) return;
+    homeSelectedCat = btn.dataset.cat;
+    pageHome();
+  });
+}
+
+function pageArticles(filterCat, sortBy){
+  const fCat = filterCat || 'Все';
+  const sBy = sortBy || 'alpha';
+  const all = Object.entries(db.articles);
+  const cats = ['Все'].concat(Array.from(new Set(all.map(function(x){ return x[1].category||'Разное'; }))).sort(function(a,b){ return a.localeCompare(b,'ru'); }));
+  const list = fCat === 'Все' ? all.slice() : all.filter(function(x){ return (x[1].category||'Разное') === fCat; });
+  list.sort(function(a,b){
+    return sBy === 'date'
+      ? (b[1].updated||0) - (a[1].updated||0)
+      : a[1].title.localeCompare(b[1].title, 'ru');
+  });
+
+  setMain(`
+    <div class="art-head">
+      <h1 class="title">Все статьи (${list.length})</h1>
+      <a class="btn" href="#/suggest" data-link="#/suggest">${ico('plus')}Новая статья</a>
+    </div>
+    <div class="row" style="justify-content:space-between;margin:12px 0 16px">
+      <div class="row" id="allCatFilters">
+        ${cats.map(function(c){ return `<button type="button" class="chip ${c===fCat?'act':''}" data-cat="${esc(c)}">${esc(c)}</button>`; }).join('')}
+      </div>
+      <div class="row">
+        <button type="button" class="btn sm ${sBy==='alpha'?'tonal':'outline'}" id="sortAlphaBtn">По алфавиту</button>
+        <button type="button" class="btn sm ${sBy==='date'?'tonal':'outline'}" id="sortDateBtn">По обновлению</button>
+      </div>
+    </div>
+    <div class="card">
+      ${list.length ? list.map(function(pair){
+        const slug = pair[0], a = pair[1];
+        return `
+          <div class="feed-item">
+            <div class="feed-icon">${ico('book')}</div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:8px">
+                <a href="${wikiHref(slug)}" data-link="${wikiHref(slug)}" style="font:700 18px var(--serif)">${esc(a.title)}</a>
+                <span class="chip">${esc(a.category||'Разное')}</span>
+              </div>
+              <div class="muted" style="margin-top:2px">${esc(plainExcerpt(a.content, 160))}</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">Версия ${a.rev||1} · обновлено ${fmtDate(a.updated||a.created)}</div>
+            </div>
+          </div>`;
+      }).join('') : '<div class="empty"><p>Статей пока нет.</p></div>'}
+    </div>
+  `, 'Все статьи');
+
+  $('#allCatFilters').addEventListener('click', function(e){
+    const b = e.target.closest('button[data-cat]');
+    if(b) pageArticles(b.dataset.cat, sBy);
+  });
+  $('#sortAlphaBtn').addEventListener('click', function(){ pageArticles(fCat, 'alpha'); });
+  $('#sortDateBtn').addEventListener('click', function(){ pageArticles(fCat, 'date'); });
+}
+
+function pageArticle(slug){
+  currentArticleSlug = slug;
+  const a = db.articles[slug];
+  if(!a){
+    const nice = slug.replace(/_/g, ' ');
+    return setMain(`
+      <h1 class="title">${esc(nice)}</h1>
+      <div class="card empty">
+        ${ico('search','ico-xl')}
+        <p>В TRUDопедии пока нет статьи «<b>${esc(nice)}</b>».</p>
+        <div class="row" style="justify-content:center">
+          <a class="btn" href="#/suggest/${encodeURIComponent(nice)}" data-link="#/suggest/${encodeURIComponent(nice)}">${ico('plus')}Создать эту статью</a>
+          <a class="btn tonal" href="#/" data-link="#/">На заглавную</a>
+        </div>
+      </div>
+    `, nice);
+  }
+
+  const rendered = renderWiki(a.content, true);
+  const tocHtml = rendered.toc.length >= 2 ? `
+    <nav class="toc" aria-label="Содержание">
+      <div class="toc-t">Содержание</div>
+      <ol>
+        ${rendered.toc.map(function(h){ return `<li class="${h.lvl===3?'sub-h':''}"><a href="#${h.id}" data-anchor="${h.id}">${esc(h.text)}</a></li>`; }).join('')}
+      </ol>
+    </nav>` : '';
+
+  setMain(`
+    <div class="art-head">
+      <h1 class="title">${esc(a.title)}</h1>
+      <div class="row">
+        <a class="btn tonal sm" href="#/edit/${encodeURIComponent(slug)}" data-link="#/edit/${encodeURIComponent(slug)}">${ico('edit')}${isMod() ? 'Править' : 'Предложить правку'}</a>
+        <button class="btn outline sm" type="button" id="artHistBtn">${ico('history')}История (${(a.history||[]).length})</button>
+        ${isMod() ? `<button class="btn no sm" type="button" id="artDelBtn">${ico('trash')}Удалить</button>` : ''}
+      </div>
+    </div>
+    <div class="sub">
+      <span class="chip">${esc(a.category||'Разное')}</span>
+      <span>Версия ${a.rev||1}</span>
+      <span>·</span>
+      <span>Автор: ${esc(a.author||'Система')}</span>
+      <span>·</span>
+      <span>Изменено: ${fmtDate(a.updated||a.created)}</span>
+    </div>
+    ${tocHtml}
+    <div class="body">${rendered.html}</div>
+  `, a.title);
+
+  mainEl.querySelectorAll('a[data-anchor]').forEach(function(linkEl){
+    linkEl.addEventListener('click', function(e){
+      e.preventDefault();
+      const target = document.getElementById(linkEl.dataset.anchor);
+      if(target) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  });
+
+  $('#artHistBtn').addEventListener('click', function(){ openHistoryModal(slug); });
+  const delBtn = $('#artDelBtn');
+  if(delBtn) delBtn.addEventListener('click', function(){ confirmDeleteArticle(slug); });
+}
+
+function openHistoryModal(slug){
+  const a = db.articles[slug];
+  if(!a) return;
+  const hist = (a.history || []).slice().reverse();
+  openModal(`
+    <h2>История статьи «${esc(a.title)}»</h2>
+    ${hist.length ? hist.map(function(h, idx){
+      return `
+        <div class="card" style="padding:12px 14px;margin-bottom:10px">
+          <div class="row" style="justify-content:space-between">
+            <div>
+              <b>Версия ${h.rev}</b> ${idx===0 ? '<span class="chip new">текущая</span>' : ''}
+              <div class="muted">${esc(h.author)} · ${fmtDate(h.ts)}</div>
+              ${h.comment ? `<div style="font-size:13px;margin-top:2px">${esc(h.comment)}</div>` : ''}
+            </div>
+            ${isMod() && idx > 0 ? `<button class="btn sm tonal" type="button" data-restore="${h.rev}">Восстановить</button>` : ''}
+          </div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;color:var(--primary);font-size:13px">Показать текст версии</summary>
+            <pre class="raw">${esc(h.content)}</pre>
+          </details>
+        </div>`;
+    }).join('') : '<p class="muted">История пуста.</p>'}
+    <div class="modal-act"><button class="btn tonal" type="button" id="closeHistBtn">Закрыть</button></div>
+  `);
+  $('#closeHistBtn').addEventListener('click', closeModal);
+  modalBox.querySelectorAll('button[data-restore]').forEach(function(btn){
+    btn.addEventListener('click', async function(){
+      const revNum = Number(btn.dataset.restore);
+      const found = (a.history||[]).find(function(x){ return x.rev === revNum; });
+      if(!found) return;
+      btn.disabled = true;
+      try{
+        await publishArticleItem({
+          type: 'edit', slug: slug, title: a.title,
+          category: found.category || a.category || 'Разное',
+          content: found.content, author: modEmail(),
+          comment: 'Откат к версии ' + revNum
+        }, null);
+        closeModal();
+        toast('Статья восстановлена к версии ' + revNum);
+        pageArticle(slug);
+        updateChrome('');
+      }catch(err){
+        btn.disabled = false;
+        toast('Ошибка: ' + err.message);
+      }
+    });
+  });
+}
+
+function confirmDeleteArticle(slug){
+  const a = db.articles[slug];
+  if(!a) return;
+  openModal(`
+    <h2>Удалить статью?</h2>
+    <p>Статья «<b>${esc(a.title)}</b>» будет удалена для всех пользователей. Запись об этом появится в ленте активности.</p>
+    <div class="modal-act">
+      <button class="btn text" type="button" id="cancelDelBtn">Отмена</button>
+      <button class="btn no" type="button" id="okDelBtn">${ico('trash')}Удалить</button>
+    </div>
+  `);
+  $('#cancelDelBtn').addEventListener('click', closeModal);
+  $('#okDelBtn').addEventListener('click', async function(){
+    const b = $('#okDelBtn');
+    b.disabled = true;
+    try{
+      await deleteArticleItem(slug);
+      closeModal();
+      toast('Статья удалена');
+      go('/articles');
+    }catch(err){
+      b.disabled = false;
+      toast('Ошибка удаления: ' + err.message);
+    }
+  });
+}
+
+function pageSearch(q){
+  const query = String(q || '').trim();
+  const ql = query.toLowerCase();
+  const res = query ? Object.entries(db.articles).map(function(pair){
+    const slug = pair[0], a = pair[1];
+    const t = a.title.toLowerCase();
+    const c = (a.category||'').toLowerCase();
+    const body = a.content.toLowerCase();
+    const sc = (t === ql ? 100 : t.indexOf(ql) >= 0 ? 60 : 0) + (c.indexOf(ql) >= 0 ? 20 : 0) + (body.indexOf(ql) >= 0 ? 10 : 0);
+    return {slug: slug, a: a, sc: sc};
+  }).filter(function(x){ return x.sc > 0; }).sort(function(x,y){ return y.sc - x.sc; }) : [];
+
+  const exact = query && db.articles[slugify(query)];
+  setMain(`
+    <h1 class="title" style="margin-bottom:8px">Поиск${query ? ': «' + esc(query) + '»' : ''}</h1>
+    ${query && !exact ? `<div class="card">Статьи с названием «<b>${esc(query)}</b>» ещё нет. <a class="new" href="#/suggest/${encodeURIComponent(query)}" data-link="#/suggest/${encodeURIComponent(query)}">Предложить её создание →</a></div>` : ''}
+    <p class="muted">Найдено результатов: ${res.length}</p>
+    ${res.length ? res.map(function(item){
+      return `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px">
+            <a href="${wikiHref(item.slug)}" data-link="${wikiHref(item.slug)}" style="font:700 19px var(--serif)">${esc(item.a.title)}</a>
+            <span class="chip">${esc(item.a.category||'Разное')}</span>
+          </div>
+          <div class="muted">${esc(plainExcerpt(item.a.content, 200))}</div>
+        </div>`;
+    }).join('') : `<div class="card empty">${ico('search','ico-xl')}<p>${query ? 'Ничего не найдено. Попробуйте другой запрос.' : 'Введите запрос в строку поиска сверху.'}</p></div>`}
+  `, 'Поиск' + (query ? ': ' + query : ''));
+}
+
+function pageFeed(filterType){
+  const ft = filterType || 'all';
+  const all = (db.feed || []).slice().sort(function(a,b){ return b.ts - a.ts; });
+  const items = ft === 'all' ? all : all.filter(function(x){ return x.type === ft; });
+  const labelMap = {new: ['создана','new','plus'], edit: ['правка','edit','edit'], del: ['удалена','del','trash']};
+
+  setMain(`
+    <h1 class="title" style="margin-bottom:6px">Лента активности</h1>
+    <p class="muted" style="margin-top:0">Хронология всех опубликованных статей, правок и действий модераторов.</p>
+    <div class="tabs" id="feedTabs">
+      <button type="button" class="tab ${ft==='all'?'act':''}" data-ft="all">Все (${all.length})</button>
+      <button type="button" class="tab ${ft==='new'?'act':''}" data-ft="new">Новые</button>
+      <button type="button" class="tab ${ft==='edit'?'act':''}" data-ft="edit">Правки</button>
+      <button type="button" class="tab ${ft==='del'?'act':''}" data-ft="del">Удаления</button>
+    </div>
+    <div class="card">
+      ${items.length ? items.map(function(it){
+        const info = labelMap[it.type] || labelMap.edit;
+        const exists = !!db.articles[it.slug];
+        const titleEl = exists
+          ? `<a href="${wikiHref(it.slug)}" data-link="${wikiHref(it.slug)}" style="font-weight:600;font-size:16px">${esc(it.title)}</a>`
+          : `<span style="font-weight:600;font-size:16px">${esc(it.title)}</span>`;
+        return `
+          <div class="feed-item">
+            <div class="feed-icon">${ico(info[2])}</div>
+            <div style="flex:1;min-width:0">
+              <div class="row" style="gap:8px">${titleEl}<span class="chip ${info[1]}">${info[0]}</span></div>
+              <div class="muted">${esc(it.author)} · ${fmtDate(it.ts)}</div>
+              ${it.comment ? `<div style="font-size:14px;margin-top:3px">${esc(it.comment)}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('') : '<div class="empty"><p>В этом разделе пока нет записей.</p></div>'}
+    </div>
+  `, 'Лента правок');
+
+  $('#feedTabs').addEventListener('click', function(e){
+    const b = e.target.closest('button[data-ft]');
+    if(b) pageFeed(b.dataset.ft);
+  });
+}
+
+/* ===== Редактор ===== */
+function pageSuggestForm(mode, key, prefillPendingId){
+  const isEdit = mode === 'edit';
+  const existing = isEdit ? db.articles[key] : null;
+  if(isEdit && !existing) return go('/suggest');
+
+  let pendingItem = null;
+  if(prefillPendingId != null){
+    pendingItem = db.pending.find(function(p){ return p.id === prefillPendingId; }) || null;
+  }
+
+  const valTitle = pendingItem ? pendingItem.title : (isEdit ? existing.title : (key || ''));
+  const valCategory = pendingItem ? (pendingItem.category||'Разное') : (isEdit ? (existing.category||'Разное') : 'Наука');
+  const valContent = pendingItem ? pendingItem.content : (isEdit ? existing.content : '');
+  const valComment = pendingItem ? (pendingItem.comment||'') : '';
+  const valAuthor = pendingItem ? (pendingItem.author||'') : (isMod() ? modEmail() : '');
+  const cats = getCategories();
+
+  setMain(`
+    <h1 class="title">${pendingItem ? 'Редактировать заявку' : (isEdit ? 'Править: ' + esc(existing.title) : 'Предложить статью')}</h1>
+    <p class="muted" style="max-width:860px;margin-top:6px">
+      ${isMod()
+        ? 'Вы вошли как модератор — изменения опубликуются в общую базу сразу.'
+        : 'Предложение отправится на сервер в очередь модерации и появится на сайте после проверки.'}
+    </p>
+    <form class="f" id="suggestForm">
+      <div class="row" style="align-items:stretch">
+        <div class="field" style="flex:2;min-width:200px">
+          <label for="fTitle">Название статьи</label>
+          <input id="fTitle" name="title" required maxlength="100" value="${esc(valTitle)}" ${isEdit ? 'readonly' : ''} placeholder="Например: Космонавтика">
+        </div>
+        <div class="field" style="flex:1;min-width:160px">
+          <label for="fCat">Категория</label>
+          <input id="fCat" name="category" list="catList" maxlength="40" value="${esc(valCategory)}" placeholder="Например: Наука">
+          <datalist id="catList">${cats.map(function(c){ return `<option value="${esc(c)}">`; }).join('')}</datalist>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <label for="fContent" style="margin:0">Текст статьи (вики-разметка)</label>
+          <div class="row" style="gap:6px">
+            <button type="button" class="btn sm tonal" id="tabWriteBtn">Редактор</button>
+            <button type="button" class="btn sm outline" id="tabPrevBtn">${ico('eye')}Предпросмотр</button>
+          </div>
+        </div>
+        <div id="writePane" class="editor-wrap">
+          <div class="toolbar" id="wikiToolbar">
+            <button type="button" class="tb-btn" data-ins="bold" title="Жирный"><b>Ж</b></button>
+            <button type="button" class="tb-btn" data-ins="italic" title="Курсив"><i>К</i></button>
+            <button type="button" class="tb-btn" data-ins="h2" title="Заголовок">== Заголовок ==</button>
+            <button type="button" class="tb-btn" data-ins="h3" title="Подзаголовок">=== Подзаголовок ===</button>
+            <button type="button" class="tb-btn" data-ins="link" title="Ссылка">[[Ссылка]]</button>
+            <button type="button" class="tb-btn" data-ins="ul" title="Список">• Список</button>
+            <button type="button" class="tb-btn" data-ins="quote" title="Цитата">&gt; Цитата</button>
+            <button type="button" class="tb-btn" data-ins="code" title="Код">\`код\`</button>
+          </div>
+          <textarea id="fContent" name="content" required minlength="20" placeholder="'''Название''' — краткое определение...&#10;&#10;== Раздел ==&#10;Основной текст статьи.">${esc(valContent)}</textarea>
+        </div>
+        <div id="previewPane" class="preview-box body" style="display:none"></div>
+        <div class="muted" style="font-size:12px;margin-top:6px" id="charCount"></div>
+      </div>
+
+      ${(isEdit || pendingItem) ? `
+        <div class="field">
+          <label for="fComment">Комментарий к изменению</label>
+          <input id="fComment" name="comment" maxlength="200" required value="${esc(valComment)}" placeholder="Кратко опишите, что было изменено">
+        </div>` : ''}
+
+      <div class="field">
+        <label for="fAuthor">Ваше имя (необязательно)</label>
+        <input id="fAuthor" name="author" maxlength="40" value="${esc(valAuthor)}" placeholder="Аноним">
+      </div>
+
+      <div class="row">
+        <button class="btn" type="submit" id="submitArtBtn">${ico(isMod() ? 'save' : 'send')}${isMod() ? 'Опубликовать' : 'Отправить на проверку'}</button>
+        <a class="btn text" href="${isEdit ? wikiHref(key) : '#/'}" data-link="${isEdit ? wikiHref(key) : '#/'}">Отмена</a>
+      </div>
+    </form>
+  `, isEdit ? 'Правка: ' + existing.title : 'Предложить статью');
+
+  const ta = $('#fContent');
+  const writePane = $('#writePane');
+  const previewPane = $('#previewPane');
+  const tabWrite = $('#tabWriteBtn');
+  const tabPrev = $('#tabPrevBtn');
+  const charCount = $('#charCount');
+
+  function updateCount(){
+    const len = ta.value.trim().length;
+    charCount.textContent = 'Символов: ' + len + (len < 20 ? ' (минимум 20 символов)' : '');
+  }
+  updateCount();
+  ta.addEventListener('input', updateCount);
+
+  tabWrite.addEventListener('click', function(){
+    writePane.style.display = '';
+    previewPane.style.display = 'none';
+    tabWrite.className = 'btn sm tonal';
+    tabPrev.className = 'btn sm outline';
+  });
+  tabPrev.addEventListener('click', function(){
+    writePane.style.display = 'none';
+    previewPane.style.display = '';
+    previewPane.innerHTML = ta.value.trim()
+      ? renderWiki(ta.value, false).html
+      : '<p class="muted">Пока нечего показывать — введите текст во вкладке «Редактор».</p>';
+    tabWrite.className = 'btn sm outline';
+    tabPrev.className = 'btn sm tonal';
+  });
+
+  $('#wikiToolbar').addEventListener('click', function(e){
+    const b = e.target.closest('button[data-ins]');
+    if(!b) return;
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const sel = ta.value.slice(start, end);
+    const map = {
+      bold: ["'''", "'''", 'жирный текст'],
+      italic: ["''", "''", 'курсив'],
+      h2: ['\n== ', ' ==\n', 'Заголовок'],
+      h3: ['\n=== ', ' ===\n', 'Подзаголовок'],
+      link: ['[[', ']]', 'Название статьи'],
+      ul: ['\n* ', '', 'Пункт списка'],
+      quote: ['\n> ', '', 'Цитата'],
+      code: ['`', '`', 'код']
+    };
+    const cfg = map[b.dataset.ins];
+    const insert = cfg[0] + (sel || cfg[2]) + cfg[1];
+    ta.value = ta.value.slice(0, start) + insert + ta.value.slice(end);
+    ta.focus();
+    const curStart = start + cfg[0].length;
+    ta.setSelectionRange(curStart, curStart + (sel || cfg[2]).length);
+    updateCount();
+  });
+
+  $('#suggestForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const btn = $('#submitArtBtn');
+    const fd = new FormData(e.target);
+    function g(k){ return String(fd.get(k) || '').trim(); }
+    const title = isEdit ? existing.title : g('title');
+    const slug = isEdit ? key : slugify(title);
+    const content = g('content');
+    const category = g('category') || 'Разное';
+    const author = g('author') || 'Аноним';
+    const comment = g('comment') || (isEdit ? 'Правка статьи' : 'Создание статьи');
+
+    if(!title || !slug) return toast('Укажите название статьи');
+    if(content.length < 20) return toast('Текст статьи слишком короткий (минимум 20 символов)');
+    if(!isEdit && !pendingItem && db.articles[slug]){
+      return toast('Такая статья уже есть — откройте её и предложите правку');
+    }
+
+    const item = {
+      id: Date.now() + Math.floor(Math.random()*1000),
+      type: isEdit ? 'edit' : 'new',
+      slug: slug, title: title, category: category,
+      content: content, author: author, comment: comment, ts: Date.now()
+    };
+
+    btn.disabled = true;
+    try{
+      if(isMod()){
+        await publishArticleItem(item, pendingItem ? pendingItem.id : null);
+        toast('Статья опубликована');
+        go('/wiki/' + encodeURIComponent(slug));
+      } else {
+        await submitPendingItem(item);
+        toast('Спасибо! Предложение отправлено модератору');
+        go(isEdit ? '/wiki/' + encodeURIComponent(key) : '/');
+      }
+    }catch(err){
+      btn.disabled = false;
+      toast('Ошибка отправки: ' + err.message);
+    }
+  });
+}
+
+/* ===== Модерация ===== */
+function pageMod(activeTab){
+  const tab = activeTab || 'queue';
+  if(!isMod()){
+    setMain(`
+      <h1 class="title" style="margin-bottom:14px">Модерация</h1>
+      <div class="card empty">
+        ${ico('lock','ico-xl')}
+        <p>${CLOUD_MODE
+          ? 'Вход в панель модератора защищён сервером Supabase. Введите email и пароль аккаунта модератора.'
+          : 'Сейчас включён локальный демо-режим. Подключите Supabase в index.html для серверной защиты паролем.'}</p>
+        <button class="btn" type="button" id="openLoginBtn">${ico('shield')}Войти как модератор</button>
+      </div>
+    `, 'Модерация');
+    $('#openLoginBtn').addEventListener('click', openLoginModal);
+    return;
+  }
+
+  const artList = Object.entries(db.articles).sort(function(a,b){ return a[1].title.localeCompare(b[1].title, 'ru'); });
+
+  let bodyHtml = '';
+  if(tab === 'queue'){
+    bodyHtml = db.pending.length ? db.pending.map(function(p){
+      const curr = db.articles[p.slug];
+      return `
+        <div class="card" data-pid="${p.id}">
+          <div class="row" style="justify-content:space-between;align-items:flex-start">
+            <div>
+              <div class="row" style="gap:8px">
+                <b style="font-size:19px;font-family:var(--serif)">${esc(p.title)}</b>
+                <span class="chip ${p.type==='new'?'new':'edit'}">${p.type==='new'?'новая':'правка'}</span>
+                <span class="chip">${esc(p.category||'Разное')}</span>
+              </div>
+              <div class="muted" style="margin-top:4px">${esc(p.author)} · ${fmtDate(p.ts)}${curr ? ` · <a href="${wikiHref(p.slug)}" data-link="${wikiHref(p.slug)}">текущая версия</a>` : ''}</div>
+              ${p.comment ? `<div style="font-size:14px;margin-top:4px"><i>Комментарий: ${esc(p.comment)}</i></div>` : ''}
+            </div>
+            <div class="row">
+              <button class="btn sm outline" type="button" data-act="edit" data-id="${p.id}">${ico('edit')}Доработать</button>
+              <button class="btn sm no" type="button" data-act="reject" data-id="${p.id}">${ico('close')}Отклонить</button>
+              <button class="btn sm ok" type="button" data-act="approve" data-id="${p.id}">${ico('check')}Принять</button>
+            </div>
+          </div>
+          <details style="margin-top:10px">
+            <summary style="cursor:pointer;color:var(--primary);font-size:14px">Предпросмотр статьи</summary>
+            <div class="body" style="margin-top:10px;padding:12px 16px;background:var(--surface);border-radius:10px;border:1px solid var(--outline-variant)">${renderWiki(p.content, false).html}</div>
+          </details>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;color:var(--primary);font-size:14px">${curr ? 'Показать отличия (diff)' : 'Показать исходный текст'}</summary>
+            ${curr ? makeDiff(curr.content, p.content) : `<pre class="raw">${esc(p.content)}</pre>`}
+          </details>
+        </div>`;
+    }).join('') : `<div class="card empty">${ico('inbox','ico-xl')}<p>Очередь модерации пуста. Новых заявок нет.</p></div>`;
+  } else if(tab === 'manage'){
+    bodyHtml = `
+      <div class="card">
+        ${artList.length ? artList.map(function(pair){
+          const slug = pair[0], a = pair[1];
+          return `
+            <div class="feed-item" style="align-items:center">
+              <div style="flex:1;min-width:0">
+                <a href="${wikiHref(slug)}" data-link="${wikiHref(slug)}" style="font-weight:600">${esc(a.title)}</a>
+                <span class="chip" style="margin-left:8px">${esc(a.category||'Разное')}</span>
+                <div class="muted" style="font-size:12px">Версия ${a.rev||1} · ${fmtDate(a.updated||a.created)}</div>
+              </div>
+              <div class="row">
+                <a class="btn sm tonal" href="#/edit/${encodeURIComponent(slug)}" data-link="#/edit/${encodeURIComponent(slug)}">${ico('edit')}Править</a>
+                <button class="btn sm no" type="button" data-del-slug="${esc(slug)}">${ico('trash')}Удалить</button>
+              </div>
+            </div>`;
+        }).join('') : '<div class="empty"><p>Статей нет.</p></div>'}
+      </div>`;
+  } else if(tab === 'settings'){
+    bodyHtml = `
+      ${CLOUD_MODE ? `
+      <div class="card">
+        <h3 style="margin:0 0 8px">Аккаунт модератора</h3>
+        <p class="muted" style="margin-top:0">Вы вошли как <b>${esc(modEmail())}</b>. Пароль хранится в зашифрованном виде на сервере Supabase.</p>
+        <form id="passForm" class="row" style="align-items:flex-end">
+          <div class="field" style="flex:1;min-width:200px">
+            <label for="newPass">Новый пароль (минимум 6 символов)</label>
+            <input id="newPass" type="password" required minlength="6" maxlength="72" placeholder="Введите новый пароль">
+          </div>
+          <button class="btn" type="submit" id="savePassBtn">${ico('save')}Сменить пароль</button>
+        </form>
+      </div>` : ''}
+      <div class="card">
+        <h3 style="margin:0 0 8px">Резервная копия базы</h3>
+        <p class="muted" style="margin-top:0">Скачайте все статьи в JSON-файл или загрузите статьи из резервной копии.</p>
+        <div class="row">
+          <button class="btn tonal" type="button" id="modExportBtn">${ico('download')}Экспорт JSON</button>
+          <button class="btn outline" type="button" id="modImportBtn">${ico('upload')}Импорт JSON</button>
+        </div>
+      </div>`;
+  }
+
+  setMain(`
+    <div class="art-head">
+      <h1 class="title">Панель модератора</h1>
+      <div class="row">
+        <button class="btn sm tonal" type="button" id="modRefreshBtn">${ico('refresh')}Обновить</button>
+        <button class="btn text" type="button" id="logoutBtn">${ico('logout')}Выйти</button>
+      </div>
+    </div>
+    <div class="tabs" id="modTabs">
+      <button type="button" class="tab ${tab==='queue'?'act':''}" data-mt="queue">Очередь (${db.pending.length})</button>
+      <button type="button" class="tab ${tab==='manage'?'act':''}" data-mt="manage">Статьи (${artList.length})</button>
+      <button type="button" class="tab ${tab==='settings'?'act':''}" data-mt="settings">Настройки</button>
+    </div>
+    ${bodyHtml}
+  `, 'Модерация');
+
+  $('#modRefreshBtn').addEventListener('click', async function(){
+    await syncFromCloud(false);
+    pageMod(tab);
+    updateChrome('mod');
+  });
+
+  $('#logoutBtn').addEventListener('click', async function(){
+    if(CLOUD_MODE) await sbSignOut();
+    else store.del('trud.demo.mod');
+    toast('Вы вышли из режима модератора');
+    pageMod('queue');
+    updateChrome('mod');
+  });
+
+  $('#modTabs').addEventListener('click', function(e){
+    const b = e.target.closest('button[data-mt]');
+    if(b) pageMod(b.dataset.mt);
+  });
+
+  mainEl.querySelectorAll('button[data-act]').forEach(function(btn){
+    btn.addEventListener('click', async function(){
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.act;
+      const p = db.pending.find(function(x){ return x.id === id; });
+      if(!p) return;
+      if(act === 'edit'){
+        pageSuggestForm(p.type === 'edit' && db.articles[p.slug] ? 'edit' : 'new', p.slug, p.id);
+        return;
+      }
+      btn.disabled = true;
+      try{
+        if(act === 'approve'){
+          await publishArticleItem(p, p.id);
+          toast(p.type === 'new' ? 'Статья опубликована' : 'Правка принята');
+        } else {
+          await rejectPendingItem(p.id);
+          toast('Предложение отклонено');
+        }
+        pageMod('queue');
+        updateChrome('mod');
+      }catch(err){
+        btn.disabled = false;
+        toast('Ошибка: ' + err.message);
+      }
+    });
+  });
+
+  mainEl.querySelectorAll('button[data-del-slug]').forEach(function(btn){
+    btn.addEventListener('click', function(){ confirmDeleteArticle(btn.dataset.delSlug); });
+  });
+
+  const pf = $('#passForm');
+  if(pf) pf.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const v = $('#newPass').value;
+    if(v.length < 6) return toast('Минимум 6 символов');
+    const b = $('#savePassBtn');
+    b.disabled = true;
+    try{
+      await sbChangePassword(v);
+      $('#newPass').value = '';
+      toast('Пароль успешно изменён на сервере');
+    }catch(err){
+      toast('Ошибка: ' + err.message);
+    }finally{
+      b.disabled = false;
+    }
+  });
+
+  const exBtn = $('#modExportBtn');
+  if(exBtn) exBtn.addEventListener('click', exportJson);
+  const imBtn = $('#modImportBtn');
+  if(imBtn) imBtn.addEventListener('click', function(){ $('#importFile').click(); });
+}
+
+function openLoginModal(){
+  if(!CLOUD_MODE){
+    openModal(`
+      <h2>Демо-вход модератора</h2>
+      <p class="muted" style="margin-top:0">Supabase ещё не подключён — вы можете протестировать панель модератора локально.</p>
+      <div class="modal-act">
+        <button class="btn text" type="button" id="cancelLoginBtn">Отмена</button>
+        <button class="btn" type="button" id="demoLoginBtn">Войти в демо</button>
+      </div>
+    `);
+    $('#cancelLoginBtn').addEventListener('click', closeModal);
+    $('#demoLoginBtn').addEventListener('click', function(){
+      store.set('trud.demo.mod', '1');
+      closeModal();
+      toast('Вход выполнен (демо)');
+      renderRoute(currentPath);
+    });
+    return;
+  }
+
+  openModal(`
+    <h2>Вход модератора</h2>
+    <p class="muted" style="margin-top:0">Используйте email и пароль, созданные в Supabase → Authentication → Users.</p>
+    <form id="loginForm" style="display:grid;gap:12px">
+      <div class="field">
+        <label for="emailInput">Email</label>
+        <input id="emailInput" type="email" autocomplete="username" required placeholder="admin@example.com">
+      </div>
+      <div class="field">
+        <label for="pwInput">Пароль</label>
+        <input id="pwInput" type="password" autocomplete="current-password" required placeholder="Введите пароль">
+      </div>
+      <div id="pwErr" style="color:var(--error);font-size:13px;display:none"></div>
+      <div class="modal-act">
+        <button class="btn text" type="button" id="cancelLoginBtn">Отмена</button>
+        <button class="btn" type="submit" id="doLoginBtn">Войти</button>
+      </div>
+    </form>
+  `);
+  const em = $('#emailInput');
+  setTimeout(function(){ if(em) em.focus(); }, 20);
+  $('#cancelLoginBtn').addEventListener('click', closeModal);
+  $('#loginForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const btn = $('#doLoginBtn');
+    const errEl = $('#pwErr');
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    try{
+      await sbSignIn(em.value.trim(), $('#pwInput').value);
+      await syncFromCloud(true);
+      closeModal();
+      toast('Вход выполнен');
+      renderRoute(currentPath);
+    }catch(err){
+      errEl.textContent = err.message || 'Ошибка входа';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ===== Резервная копия ===== */
+function openBackupModal(){
+  openModal(`
+    <h2>Резервная копия базы</h2>
+    <p class="muted" style="margin-top:0">Вы можете скачать все статьи TRUDопедии в JSON-файл.${isMod() ? ' Модератор также может загрузить статьи из JSON в базу.' : ''}</p>
+    <div class="row" style="margin:16px 0">
+      <button class="btn" type="button" id="bkExportBtn">${ico('download')}Скачать JSON</button>
+      ${isMod() ? `<button class="btn tonal" type="button" id="bkImportBtn">${ico('upload')}Загрузить JSON</button>` : ''}
+    </div>
+    <div class="modal-act"><button class="btn text" type="button" id="bkCloseBtn">Закрыть</button></div>
+  `);
+  $('#bkCloseBtn').addEventListener('click', closeModal);
+  $('#bkExportBtn').addEventListener('click', function(){ exportJson(); closeModal(); });
+  const ib = $('#bkImportBtn');
+  if(ib) ib.addEventListener('click', function(){ closeModal(); $('#importFile').click(); });
+}
+
+function exportJson(){
+  try{
+    const payload = {articles: db.articles, feed: db.feed, exported_at: new Date().toISOString()};
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'trudopedia-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('Резервная копия скачана');
+  }catch(e){
+    toast('Не удалось скачать файл');
+  }
+}
+
+/* ===== Случайная статья и поиск ===== */
+function openRandomArticle(){
+  const keys = Object.keys(db.articles);
+  if(!keys.length) return toast('В энциклопедии пока нет статей');
+  const pool = keys.length > 1 ? keys.filter(function(k){ return k !== currentArticleSlug; }) : keys;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  go('/wiki/' + encodeURIComponent(pick));
+}
+
+function updateSearchDropdown(){
+  const val = qInput.value.trim();
+  searchClearBtn.style.display = val ? 'inline-flex' : 'none';
+  if(!val){ searchDd.classList.remove('open'); searchDd.innerHTML = ''; return; }
+  const ql = val.toLowerCase();
+  const hits = Object.entries(db.articles)
+    .filter(function(pair){ return pair[1].title.toLowerCase().indexOf(ql) >= 0 || pair[1].content.toLowerCase().indexOf(ql) >= 0; })
+    .slice(0, 6);
+  let html = hits.map(function(pair){
+    return `<a href="${wikiHref(pair[0])}" data-link="${wikiHref(pair[0])}"><span>${esc(pair[1].title)}</span><span class="s-cat">${esc(pair[1].category||'Разное')}</span></a>`;
+  }).join('');
+  html += `<a href="#/search/${encodeURIComponent(val)}" data-link="#/search/${encodeURIComponent(val)}" style="color:var(--primary);font-weight:500"><span>Искать «${esc(val)}» по всем статьям</span></a>`;
+  searchDd.innerHTML = html;
+  searchDd.classList.add('open');
+}
+
+function submitSearch(){
+  const v = qInput.value.trim();
+  searchDd.classList.remove('open');
+  go(v ? '/search/' + encodeURIComponent(v) : '/search');
+}
+
+/* ===== Роутер ===== */
+function renderRoute(path){
+  document.body.classList.remove('dopen');
+  if(searchDd) searchDd.classList.remove('open');
+  const parts = String(path || '/').replace(/^\/+/, '').split('/').map(function(x){
+    try{ return decodeURIComponent(x); }catch(e){ return x; }
+  });
+  const head = parts[0] || '';
+  const rest = parts.slice(1).join('/');
+  let active = 'home';
+
+  switch(head){
+    case 'articles': active = 'articles'; pageArticles(); break;
+    case 'wiki': active = ''; pageArticle(slugify(rest)); break;
+    case 'search': active = ''; pageSearch(rest); break;
+    case 'feed': active = 'feed'; pageFeed(); break;
+    case 'suggest': active = 'suggest'; pageSuggestForm('new', rest, null); break;
+    case 'edit': active = 'suggest'; pageSuggestForm('edit', slugify(rest), null); break;
+    case 'moderation': active = 'mod'; pageMod(); break;
+    default: active = 'home'; pageHome(); break;
+  }
+  updateChrome(active);
+}
+
+/* ===== Инициализация ===== */
+async function init(){
+  mainEl = $('#main');
+  modalBg = $('#modalBg');
+  modalBox = $('#modalBox');
+  qInput = $('#q');
+  searchDd = $('#searchDd');
+  searchClearBtn = $('#searchClearBtn');
+
+  authSession = CLOUD_MODE ? loadSavedSession() : null;
+
+  modalBg.addEventListener('click', function(e){ if(e.target === modalBg) closeModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && modalBg.classList.contains('open')) closeModal(); });
+
+  document.addEventListener('click', function(e){
+    const link = e.target.closest('a[data-link]');
+    if(link){
+      e.preventDefault();
+      go(link.dataset.link);
+      return;
+    }
+    const sw = $('#searchWrap');
+    if(sw && !sw.contains(e.target)) searchDd.classList.remove('open');
+  });
+
+  $('#menuBtn').addEventListener('click', function(){ document.body.classList.toggle('dopen'); });
+  $('#scrim').addEventListener('click', function(){ document.body.classList.remove('dopen'); });
+  $('#syncBtn').addEventListener('click', async function(){
+    await syncFromCloud(false);
+    renderRoute(currentPath);
+  });
+  $('#themeBtn').addEventListener('click', toggleTheme);
+  $('#modBtn').addEventListener('click', function(){ go('/moderation'); });
+  $('#randomNavBtn').addEventListener('click', openRandomArticle);
+  $('#backupNavBtn').addEventListener('click', function(){ document.body.classList.remove('dopen'); openBackupModal(); });
+
+  qInput.addEventListener('input', updateSearchDropdown);
+  qInput.addEventListener('focus', updateSearchDropdown);
+  qInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submitSearch(); } });
+  $('#searchGoBtn').addEventListener('click', submitSearch);
+  searchClearBtn.addEventListener('click', function(){ qInput.value = ''; updateSearchDropdown(); qInput.focus(); });
+
+  $('#importFile').addEventListener('change', function(e){
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file || !isMod()) return;
+    const reader = new FileReader();
+    reader.onload = async function(){
+      try{
+        const parsed = JSON.parse(String(reader.result));
+        if(!parsed || typeof parsed.articles !== 'object') throw new Error('Неверный формат файла');
+        const entries = Object.entries(parsed.articles);
+        for(let i = 0; i < entries.length; i++){
+          const slug = entries[i][0], a = entries[i][1];
+          await publishArticleItem({
+            type: db.articles[slug] ? 'edit' : 'new',
+            slug: slug,
+            title: a.title || slug.replace(/_/g, ' '),
+            category: a.category || 'Разное',
+            content: a.content || '',
+            author: a.author || modEmail(),
+            comment: 'Импорт из JSON'
+          }, null);
+        }
+        toast('Импортировано статей: ' + entries.length);
+        go('/');
+      }catch(err){
+        toast('Ошибка импорта: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  window.addEventListener('hashchange', function(){
+    const h = (location.hash || '').replace(/^#/, '') || '/';
+    if(h !== currentPath){ currentPath = h; renderRoute(h); }
+  });
+
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches;
+  setTheme(store.get('trud.theme') || (prefersDark ? 'dark' : 'light'));
+
+  const initHash = (location.hash || '').replace(/^#/, '') || '/';
+  currentPath = initHash;
+
+  await syncFromCloud(true);
+  renderRoute(initHash);
+}
+
+try{
+  init();
+}catch(err){
+  const m = document.getElementById('main');
+  if(m){
+    m.innerHTML = '<div class="card"><h2>Ошибка запуска TRUDопедии</h2><pre class="raw">' + String((err && err.stack) || err) + '</pre></div>';
+  }
+}
+})();
+</script>
+</body>
+</html>

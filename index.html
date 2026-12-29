@@ -1420,14 +1420,51 @@ async function submitPendingItem(item){
     saveLocalDb();
   }
 }
+function migrateLocalSlugRefs(oldSlug, newSlug){
+  if(!oldSlug || !newSlug || oldSlug === newSlug) return;
+  let bmChanged = false;
+  bookmarksList = bookmarksList.map(function(s){
+    if(s === oldSlug){ bmChanged = true; return newSlug; }
+    return s;
+  }).filter(function(s, idx, arr){ return arr.indexOf(s) === idx; });
+  if(bmChanged) saveBookmarks();
+
+  let recChanged = false;
+  recentList = recentList.map(function(s){
+    if(s === oldSlug){ recChanged = true; return newSlug; }
+    return s;
+  }).filter(function(s, idx, arr){ return arr.indexOf(s) === idx; });
+  if(recChanged) store.set(RECENT_KEY, JSON.stringify(recentList));
+
+  let drChanged = false;
+  draftsList.forEach(function(d){
+    if(d.target_slug === oldSlug){ d.target_slug = newSlug; drChanged = true; }
+  });
+  if(drChanged) saveLocalDrafts();
+}
 async function publishArticleItem(item, removePendingId){
-  const ex = db.articles[item.slug];
+  const oldSlug = item.slug;
+  const ex = db.articles[oldSlug];
+  const newSlug = (item.type === 'edit' && ex) ? (slugify(item.title) || oldSlug) : oldSlug;
+  const isRename = !!(ex && newSlug !== oldSlug);
+
+  if(isRename && db.articles[newSlug]){
+    throw new Error('Статья с названием «' + item.title + '» уже существует');
+  }
+
   const now = Date.now();
   const nextRev = (ex ? (ex.rev || 1) : 0) + 1;
   const catStr = formatCategories(item.category || (ex && ex.category) || 'Разное');
   const cats = parseCategories(catStr);
   const hist = ex && Array.isArray(ex.history) ? ex.history.slice(-19) : [];
-  hist.push({rev: nextRev, content: item.content, category: catStr, author: item.author, comment: item.comment, ts: now});
+  let finalComment = String(item.comment || '').trim();
+  if(ex && ex.title !== item.title){
+    const renameNote = 'Переименовано: «' + ex.title + '» → «' + item.title + '»';
+    if(finalComment.indexOf(ex.title) === -1){
+      finalComment = (finalComment ? (finalComment + ' (' + renameNote + ')') : renameNote).slice(0, 200);
+    }
+  }
+  hist.push({rev: nextRev, title: item.title, content: item.content, category: catStr, author: item.author, comment: finalComment, ts: now});
 
   if(CLOUD_MODE){
     const nowIso = new Date(now).toISOString();
@@ -1435,15 +1472,36 @@ async function publishArticleItem(item, removePendingId){
       method: 'POST', auth: true, requireAuth: true,
       headers: {'Prefer': 'resolution=merge-duplicates,return=minimal'},
       body: {
-        slug: item.slug, title: item.title, category: catStr, content: item.content,
+        slug: newSlug, title: item.title, category: catStr, content: item.content,
         author: ex ? ex.author : item.author, rev: nextRev, history: hist,
         created_at: ex ? new Date(ex.created).toISOString() : nowIso, updated_at: nowIso
       }
     });
+    if(isRename){
+      if(cloudCapabilities.comments){
+        await sbFetch('/rest/v1/comments?slug=eq.' + encodeURIComponent(oldSlug), {
+          method: 'PATCH', auth: true, headers: {'Prefer': 'return=minimal'},
+          body: {slug: newSlug}
+        }).catch(function(){});
+      }
+      if(cloudCapabilities.votes){
+        await sbFetch('/rest/v1/article_votes?slug=eq.' + encodeURIComponent(oldSlug), {
+          method: 'PATCH', auth: true, headers: {'Prefer': 'return=minimal'},
+          body: {slug: newSlug}
+        }).catch(function(){});
+      }
+      if(siteSettings.featured_slug === oldSlug){
+        await saveSiteSettings({featured_slug: newSlug}).catch(function(){});
+      }
+      await sbFetch('/rest/v1/articles?slug=eq.' + encodeURIComponent(oldSlug), {
+        method: 'DELETE', auth: true, requireAuth: true, headers: {'Prefer': 'return=minimal'}
+      });
+      migrateLocalSlugRefs(oldSlug, newSlug);
+    }
     await sbFetch('/rest/v1/feed', {
       method: 'POST', auth: true, requireAuth: true,
       headers: {'Prefer': 'return=minimal'},
-      body: {slug: item.slug, title: item.title, type: item.type, author: item.author, comment: item.comment}
+      body: {slug: newSlug, title: item.title, type: item.type, author: item.author, comment: finalComment}
     });
     if(removePendingId != null){
       await sbFetch('/rest/v1/pending?id=eq.' + encodeURIComponent(removePendingId), {
@@ -1452,15 +1510,41 @@ async function publishArticleItem(item, removePendingId){
     }
     await syncFromCloud(true);
   } else {
-    db.articles[item.slug] = {
+    if(isRename){
+      delete db.articles[oldSlug];
+      try{
+        const allComm = JSON.parse(store.get(LOCAL_COMMENTS_KEY) || '{}') || {};
+        if(Array.isArray(allComm[oldSlug])){
+          allComm[newSlug] = (Array.isArray(allComm[newSlug]) ? allComm[newSlug] : []).concat(allComm[oldSlug]);
+          delete allComm[oldSlug];
+          store.set(LOCAL_COMMENTS_KEY, JSON.stringify(allComm));
+        }
+      }catch(e){}
+      const locVotes = loadLocalVotes();
+      if(locVotes[oldSlug]){
+        locVotes[newSlug] = locVotes[oldSlug];
+        delete locVotes[oldSlug];
+        saveLocalVotes(locVotes);
+      }
+      if(votesMap[oldSlug]){
+        votesMap[newSlug] = votesMap[oldSlug];
+        delete votesMap[oldSlug];
+      }
+      if(siteSettings.featured_slug === oldSlug){
+        await saveSiteSettings({featured_slug: newSlug}).catch(function(){});
+      }
+      migrateLocalSlugRefs(oldSlug, newSlug);
+    }
+    db.articles[newSlug] = {
       title: item.title, category: catStr, categories: cats, content: item.content,
       created: ex ? ex.created : now, updated: now, rev: nextRev,
       author: ex ? ex.author : item.author, history: hist
     };
-    db.feed.unshift({slug: item.slug, title: item.title, type: item.type, author: item.author, comment: item.comment, ts: now});
+    db.feed.unshift({slug: newSlug, title: item.title, type: item.type, author: item.author, comment: finalComment, ts: now});
     if(removePendingId != null) db.pending = db.pending.filter(function(p){ return p.id !== removePendingId; });
     saveLocalDb();
   }
+  return newSlug;
 }
 async function rejectPendingItem(id){
   if(CLOUD_MODE){
@@ -1862,11 +1946,62 @@ function makeDiff(oldText, newText){
 
 
 /* ===== ПЕРЕВОД СТАТЕЙ ЧЕРЕЗ GOOGLE TRANSLATE (без ключа и цензуры) ===== */
+const RU_STOP_WORDS = new Set([
+  'и','что','это','этот','эта','эти','этого','этой','этим','этом','как','или',
+  'его','её','ее','из','от','но','бы','всё','всех','всем','также','только',
+  'можно','очень','после','между','если','когда','чтобы','является','являются',
+  'были','было','была','был','будет','будут','есть','нет','года','году','лет',
+  'который','которая','которое','которые','которого','которой','которых','которым',
+  'более','менее','здесь','сейчас','тогда','потом','ещё','еще','под','одно',
+  'они','она','оно','него','неё','нее','свой','своей','своих','может','могут',
+  'быть','стал','поэтому','однако','даже','почти','среди','причём','причем',
+  'теперь','около','вместо','кроме','против','внутри','вокруг','человек','время'
+]);
+const UK_STOP_WORDS = new Set([
+  'що','це','цей','ця','ці','цього','цієї','цим','цьому','як','або',
+  'його','її','із','зі','від','але','би','усі','всі','всіх','усіх','також',
+  'тільки','лише','можна','дуже','після','між','якщо','коли','щоб','були',
+  'було','була','був','буде','будуть','є','немає','року','році','років',
+  'який','яка','яке','які','якого','якої','яких','яким','більш','більше',
+  'менше','зараз','тоді','потім','ще','під','вони','вона','воно','нього','неї',
+  'свій','своєї','своїх','може','можуть','бути','адже','проте','однак',
+  'навіть','майже','завдяки','серед','має','мають','такий','така','таке','такі',
+  'інші','інших','іншого','інший','інша','інше','місто','країни','світу',
+  'замість','крім','окрім','проти','всередині','навколо','людина','багато'
+]);
+
 function detectArticleLang(title, content){
-  const sample = String(title || '') + ' ' + plainExcerpt(content, 600);
-  if(/[іїєґІЇЄҐ]/.test(sample)) return 'ukr';
-  if(/[а-яА-ЯёЁ]/.test(sample)) return 'rus';
-  return 'eng';
+  const rawBody = String(content || '').replace(/`[^`]+`/g, ' ');
+  const sample = (String(title || '') + ' ' + plainExcerpt(rawBody, 4000))
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\S+@\S+/g, ' ');
+
+  const latMatches = sample.match(/[a-zA-Z]/g);
+  const cyrMatches = sample.match(/[а-яА-ЯёЁіїєґІЇЄҐ]/g);
+  const latCount = latMatches ? latMatches.length : 0;
+  const cyrCount = cyrMatches ? cyrMatches.length : 0;
+
+  if(cyrCount === 0 && latCount === 0) return 'rus';
+  if(cyrCount === 0 || latCount > cyrCount * 1.5) return 'eng';
+
+  const ruUnique = (sample.match(/[ыэъёЫЭЪЁ]/g) || []).length;
+  const ukUnique = (sample.match(/[іїєґІЇЄҐ]/g) || []).length;
+
+  let ruScore = ruUnique * 2.5;
+  let ukScore = ukUnique * 1.2;
+
+  const words = sample.toLowerCase().match(/[а-яёіїєґ]+/g) || [];
+  for(let i = 0; i < words.length; i++){
+    const w = words[i];
+    if(RU_STOP_WORDS.has(w)) ruScore += 4;
+    if(UK_STOP_WORDS.has(w)) ukScore += 4;
+    if(w.length >= 4){
+      if(/(?:ый|ая|ое|ые|ему|ыми|тся|ение|ание|ость|ия|ие|ии|ию)$/.test(w)) ruScore += 1.5;
+      if(/(?:ія|ії|ію|ій|ість|ння|увати|ювати|ований|ована|оване|овані)$/.test(w) || /(?:ськ|цьк|зьк)/.test(w)) ukScore += 1.5;
+    }
+  }
+
+  return ukScore > ruScore ? 'ukr' : 'rus';
 }
 
 function gtLangCode(lang){
@@ -3341,7 +3476,7 @@ function openHistoryModal(slug){
         <div class="card" style="padding:12px 14px;margin-bottom:10px">
           <div class="row" style="justify-content:space-between">
             <div>
-              <b>Версия ${h.rev}</b> ${idx===0 ? '<span class="chip new">текущая</span>' : ''}
+              <b>Версия ${h.rev}</b>${h.title && h.title !== a.title ? ' <span class="muted">(' + esc(h.title) + ')</span>' : ''} ${idx===0 ? '<span class="chip new">текущая</span>' : ''}
               <div class="muted">${esc(h.author)} · ${fmtDate(h.ts)}</div>
               ${h.comment ? `<div style="font-size:13px;margin-top:2px">${esc(h.comment)}</div>` : ''}
             </div>
@@ -3363,13 +3498,13 @@ function openHistoryModal(slug){
       if(!found) return;
       btn.disabled = true;
       try{
-        await publishArticleItem({
-          type: 'edit', slug: slug, title: a.title,
+        const finalSlug = await publishArticleItem({
+          type: 'edit', slug: slug, title: found.title || a.title,
           category: found.category || a.category || 'Разное',
           content: found.content, author: modEmail(), comment: 'Откат к версии ' + revNum
         }, null);
         closeModal(); toast('Статья восстановлена к версии ' + revNum);
-        pageArticle(slug); updateChrome('');
+        go('/wiki/' + encodeURIComponent(finalSlug || slug));
       }catch(err){ btn.disabled = false; toast('Ошибка: ' + formatWriteError(err)); }
     });
   });
@@ -3824,7 +3959,8 @@ function pageSuggestForm(mode, key, prefillPendingId, draftObj){
       <div class="row" style="align-items:flex-end">
         <div class="field" style="flex:2;min-width:220px">
           <label for="fTitle">Название статьи</label>
-          <input id="fTitle" name="title" required maxlength="100" value="${esc(valTitle)}" ${isEdit ? 'readonly' : ''} placeholder="Например: Космонавтика">
+          <input id="fTitle" name="title" required maxlength="100" value="${esc(valTitle)}" placeholder="Например: Космонавтика">
+          ${isEdit ? '<div id="renameHint" class="muted" style="font-size:12px;margin-top:4px;display:none"></div>' : ''}
         </div>
         ${!isEdit ? `
           <div class="field" style="flex:1;min-width:190px">
@@ -4037,7 +4173,26 @@ function pageSuggestForm(mode, key, prefillPendingId, draftObj){
   }
   refreshLive();
   ta.addEventListener('input', function(){ refreshLive(); scheduleAutosave(); });
-  titleInput.addEventListener('input', scheduleAutosave);
+  function updateRenameHint(){
+    const hint = $('#renameHint');
+    if(!hint || !existing) return;
+    const nt = titleInput.value.trim();
+    if(nt && nt !== existing.title){
+      const ns = slugify(nt);
+      if(ns !== actualKey && db.articles[ns]){
+        hint.style.color = 'var(--error)';
+        hint.textContent = 'Статья с таким названием уже существует';
+      } else {
+        hint.style.color = 'var(--warn)';
+        hint.textContent = 'Переименование: «' + existing.title + '» → «' + nt + '»';
+      }
+      hint.style.display = 'block';
+    } else {
+      hint.style.display = 'none';
+    }
+  }
+  updateRenameHint();
+  titleInput.addEventListener('input', function(){ updateRenameHint(); scheduleAutosave(); });
   if(authorInput) authorInput.addEventListener('input', scheduleAutosave);
   if(commentInput) commentInput.addEventListener('input', scheduleAutosave);
 
@@ -4092,16 +4247,18 @@ function pageSuggestForm(mode, key, prefillPendingId, draftObj){
     if(catInput.value.trim()){ addCategoriesFromText(catInput.value); catInput.value = ''; }
 
     const btn = $('#submitArtBtn');
-    const title = isEdit ? existing.title : titleInput.value.trim();
-    const slug = isEdit ? actualKey : slugify(title);
+    const title = titleInput.value.trim();
+    const newSlug = slugify(title);
+    const slug = isEdit ? actualKey : newSlug;
     const content = ta.value.trim();
     const category = formatCategories(selectedCats);
     const author = (authorInput ? authorInput.value.trim() : '') || 'Аноним';
     const comment = (commentInput ? commentInput.value.trim() : '') || (isEdit ? 'Правка статьи' : 'Создание статьи');
 
-    if(!title || !slug) return toast('Укажите название статьи');
+    if(!title || !newSlug) return toast('Укажите название статьи');
     if(content.length < 20) return toast('Текст статьи слишком короткий (минимум 20 символов)');
-    if(!isEdit && !pendingItem && db.articles[slug]) return toast('Такая статья уже есть — предложите правку');
+    if(!isEdit && !pendingItem && db.articles[newSlug]) return toast('Такая статья уже есть — предложите правку');
+    if(isEdit && newSlug !== actualKey && db.articles[newSlug]) return toast('Статья с названием «' + title + '» уже существует');
 
     const item = {
       id: Date.now() + Math.floor(Math.random()*1000),
@@ -4112,10 +4269,10 @@ function pageSuggestForm(mode, key, prefillPendingId, draftObj){
     btn.disabled = true;
     try{
       if(isMod()){
-        await publishArticleItem(item, pendingItem ? pendingItem.id : null);
+        const finalSlug = await publishArticleItem(item, pendingItem ? pendingItem.id : null);
         if(activeDraftId) await deleteDraftItem(activeDraftId);
-        toast('Статья опубликована');
-        go('/wiki/' + encodeURIComponent(slug));
+        toast(isEdit && finalSlug !== actualKey ? 'Статья переименована и обновлена' : 'Статья опубликована');
+        go('/wiki/' + encodeURIComponent(finalSlug || newSlug));
       } else {
         await submitPendingItem(item);
         lastGuestSubmitTs = Date.now();
@@ -4155,6 +4312,7 @@ function pageMod(activeTab){
   if(tab === 'queue'){
     bodyHtml = db.pending.length ? db.pending.map(function(p){
       const curr = db.articles[p.slug];
+      const isRenamed = !!(curr && p.title && curr.title !== p.title);
       return `
         <div class="card">
           <div class="row" style="justify-content:space-between;align-items:flex-start">
@@ -4162,7 +4320,9 @@ function pageMod(activeTab){
               <div class="row" style="gap:8px">
                 <b style="font-size:19px;font-family:var(--serif)">${esc(p.title)}</b>
                 <span class="chip ${p.type==='new'?'new':'edit'}">${p.type==='new'?'новая':'правка'}</span>
+                ${isRenamed ? '<span class="chip warn">переименование</span>' : ''}
               </div>
+              ${isRenamed ? `<div style="font-size:13.5px;margin-top:4px;color:var(--warn)">Название: <s>${esc(curr.title)}</s> → <b>${esc(p.title)}</b></div>` : ''}
               <div class="cats-row" style="margin-top:6px">${renderCatChips(p.categories || p.category, false)}</div>
               <div class="muted" style="margin-top:4px">${esc(p.author)} · ${fmtDate(p.ts)}${curr ? ` · <a href="${wikiHref(p.slug)}" data-link="${wikiHref(p.slug)}">текущая версия</a>` : ''}</div>
               ${p.comment ? `<div style="font-size:14px;margin-top:4px"><i>Комментарий: ${esc(p.comment)}</i></div>` : ''}
@@ -4326,7 +4486,7 @@ function pageMod(activeTab){
       if(act === 'edit'){ pageSuggestForm(p.type === 'edit' && db.articles[p.slug] ? 'edit' : 'new', p.slug, p.id, null); return; }
       btn.disabled = true;
       try{
-        if(act === 'approve'){ await publishArticleItem(p, p.id); toast(p.type === 'new' ? 'Статья опубликована' : 'Правка принята'); }
+        if(act === 'approve'){ const finalSlug = await publishArticleItem(p, p.id); toast(p.type === 'new' ? 'Статья опубликована' : (finalSlug && finalSlug !== p.slug ? 'Правка принята, статья переименована' : 'Правка принята')); }
         else { await rejectPendingItem(p.id); toast('Предложение отклонено'); }
         pageMod('queue'); updateChrome('mod');
       }catch(err){ btn.disabled = false; toast('Ошибка: ' + formatWriteError(err)); }
